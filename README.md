@@ -74,6 +74,27 @@ docs/project-memory/              Brief, requirements, architecture, security,
 - [Release notes](docs/project-memory/release-notes.md)
 - [Retirement plan](docs/project-memory/retirement-plan.md)
 
+## Releasing
+
+After CI has passed for a commit on `main`, push a tag `vX.Y.Z` (or
+`vX.Y.Z-rc.1`) on it. The release builds the API image, smoke tests it
+against MongoDB (`.github/scripts/smoke-test.sh`), publishes that same image
+to `ghcr.io/yaeouk-rajab/flexcatalog` and creates a GitHub Release with the image
+digest, an SBOM and build provenance. An existing version is never overwritten.
+The InventoryProjector and SearchIndexer images are not published, and the
+smoke test does not exercise NATS or Meilisearch.
+
+The steps are in a shared workflow,
+[release-workflows](https://github.com/yaeouk-rajab/release-workflows), pinned
+to a commit in `.github/workflows/release.yml`.
+
+The shared workflow signs the image, so verify with it as the signer:
+
+```bash
+gh attestation verify oci://ghcr.io/yaeouk-rajab/flexcatalog@<digest> \
+  --repo yaeouk-rajab/flexcatalog --signer-repo yaeouk-rajab/release-workflows
+```
+
 ## License
 
 [MIT](LICENSE)
