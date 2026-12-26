@@ -1,0 +1,29 @@
+name: Release
+
+# Pushing a tag vX.Y.Z (or vX.Y.Z-rc.1) on a commit of main builds the runtime
+# image, smoke tests it, publishes that same image to GHCR and creates a GitHub
+# Release with its digest, an SBOM and build provenance. The steps live in a
+# shared workflow, pinned to a commit:
+# https://github.com/yaeouk-rajab/release-workflows
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    permissions:
+      contents: write # create the release
+      actions: read # read the CI result for the tagged commit
+      packages: write
+      attestations: write
+      id-token: write # sign the attestations
+    uses: yaeouk-rajab/release-workflows/.github/workflows/container-release.yml@727acd5dc454ec4db0342058dddf21ea32df03f4
+    with:
+      target: runtime # the API image; the two workers are not published
